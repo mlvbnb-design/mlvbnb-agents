@@ -292,9 +292,14 @@ def cmd_drive_init(args) -> int:
 
 def cmd_gmail_init(args) -> int:
     """Autorisation Google : à lancer via `ssh -t -L 8765:127.0.0.1:8765 fn-vps ...`."""
+    from common.config import env
     from data.gmail import Gmail, GmailErreur, autoriser
-    client_id = input("Identifiant client (Client ID, se termine par .apps.googleusercontent.com) : ").strip()
-    secret = getpass.getpass("Code secret du client (Client secret, rien ne s'affiche) : ").strip()
+    client_id, secret = env("GMAIL_CLIENT_ID"), env("GMAIL_CLIENT_SECRET")
+    if client_id and secret and not args.nouveau_client:
+        print("Client Google déjà enregistré : renouvellement de l'autorisation seulement.")
+    else:
+        client_id = input("Identifiant client (Client ID, se termine par .apps.googleusercontent.com) : ").strip()
+        secret = getpass.getpass("Code secret du client (Client secret, rien ne s'affiche) : ").strip()
     if not client_id.endswith(".apps.googleusercontent.com") or not secret:
         print("ERREUR : identifiant ou code secret manquant ou mal copié.", file=sys.stderr)
         return 2
@@ -432,6 +437,8 @@ def main(argv: list[str] | None = None) -> int:
 
     g = sub.add_parser("gmail-init", help="autoriser la création de brouillons Gmail (une fois)")
     g.add_argument("--port", type=int, default=8765)
+    g.add_argument("--nouveau-client", action="store_true",
+                   help="ressaisir l'identifiant et le code secret du client Google")
     g.set_defaults(func=cmd_gmail_init)
 
     ev = sub.add_parser("concierge-eval", help="mesurer le classement sur 36 messages factices (appels Claude réels)")
