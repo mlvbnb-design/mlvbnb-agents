@@ -1,0 +1,11 @@
+[Unit]
+Description=Déclenchement : MLVBNB - rapport KPI hebdomadaire (brouillon Gmail à Rom)
+
+[Timer]
+OnCalendar=Mon *-*-* 09:00:00 Europe/Paris
+# Serveur éteint à l'heure prévue : exécution au redémarrage.
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

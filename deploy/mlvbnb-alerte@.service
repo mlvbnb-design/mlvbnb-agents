@@ -1,0 +1,8 @@
+[Unit]
+Description=MLVBNB - alerte Telegram : le service %i est en panne
+
+[Service]
+Type=oneshot
+User=mlvbnb
+Group=mlvbnb
+ExecStart=/opt/mlvbnb-agents/deploy/alerte-panne.sh %i

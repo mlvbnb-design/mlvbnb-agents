@@ -1,0 +1,11 @@
+[Unit]
+Description=Déclenchement : MLVBNB - planning ménage hebdomadaire (brouillon Gmail à Isabelle)
+
+[Timer]
+OnCalendar=Fri *-*-* 14:00:00 Europe/Paris
+# Serveur éteint à l'heure prévue : exécution au redémarrage.
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

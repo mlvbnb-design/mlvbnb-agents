@@ -1,0 +1,25 @@
+[Unit]
+Description=MLVBNB - rapport KPI hebdomadaire (brouillon Gmail à Rom)
+After=network-online.target
+Wants=network-online.target
+OnFailure=mlvbnb-alerte@%n.service
+
+[Service]
+Type=oneshot
+User=mlvbnb
+Group=mlvbnb
+WorkingDirectory=/opt/mlvbnb-agents
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8 TZ=Europe/Paris
+ExecStart=/opt/mlvbnb-agents/.venv/bin/python src/run.py analyste
+TimeoutStartSec=900
+# Code 2 : erreur connue, Rom déjà alerté par l agent lui-même (pas de double alerte).
+SuccessExitStatus=2
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/mlvbnb-agents/state /opt/mlvbnb-agents/logs /opt/mlvbnb-agents/reports
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes

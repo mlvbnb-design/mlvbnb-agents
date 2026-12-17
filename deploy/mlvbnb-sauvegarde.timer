@@ -1,0 +1,11 @@
+[Unit]
+Description=Déclenchement : MLVBNB - sauvegarde quotidienne chiffrée vers Google Drive
+
+[Timer]
+# Avant le redémarrage automatique éventuel des mises à jour (04h00, heure de Paris).
+OnCalendar=*-*-* 03:30:00 Europe/Paris
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

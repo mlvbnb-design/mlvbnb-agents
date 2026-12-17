@@ -1,0 +1,31 @@
+[Unit]
+Description=MLVBNB - concierge (relevé des messages voyageurs Beds24)
+After=network-online.target
+Wants=network-online.target
+# Plus de 5 plantages en 10 minutes : le service s'arrête et Rom est alerté.
+StartLimitIntervalSec=600
+StartLimitBurst=5
+OnFailure=mlvbnb-alerte@%n.service
+
+[Service]
+Type=simple
+User=mlvbnb
+Group=mlvbnb
+WorkingDirectory=/opt/mlvbnb-agents
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=Europe/Paris
+ExecStart=/opt/mlvbnb-agents/.venv/bin/python src/run.py concierge
+Restart=always
+RestartSec=15
+
+# Isolation : lecture seule partout sauf l'état, les journaux et les rapports.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/mlvbnb-agents/state /opt/mlvbnb-agents/logs /opt/mlvbnb-agents/reports
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,21 @@
+# Secrets et configuration locale : jamais dans Git
+.env
+.env.*
+!.env.example
+config/settings.yaml
+
+# État, journaux, rapports, sauvegardes
+state/
+logs/*
+!logs/.gitkeep
+reports/*
+!reports/.gitkeep
+*.db
+*.sqlite
+*.gpg
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
