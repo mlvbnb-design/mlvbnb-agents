@@ -1,0 +1,3 @@
+# Fins de ligne Linux dans le dépôt (le serveur est sous Linux)
+* text=auto eol=lf
+*.sh text eol=lf
