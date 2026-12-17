@@ -199,6 +199,37 @@ def cmd_analyste(args) -> int:
     return 0
 
 
+def _mois(texte: str) -> tuple[int, int]:
+    a, m = texte.split("-")
+    if not 1 <= int(m) <= 12:
+        raise argparse.ArgumentTypeError("mois attendu au format AAAA-MM")
+    return int(a), int(m)
+
+
+def cmd_finances(args) -> int:
+    from common.config import ConfigManquante
+    from data.gmail import GmailErreur
+    from data.pricelabs import PriceLabsErreur
+    from finances.agent import executer
+    from finances.charges import ChargesErreur
+    from finances.render import resume_telegram, texte
+    from telegram.alertes import alerter
+    try:
+        rapport, _ = executer(dry_run=args.dry_run, mois=args.mois)
+    except (PriceLabsErreur, GmailErreur, ConfigManquante, ChargesErreur) as e:
+        print(f"ERREUR : {e}", file=sys.stderr)
+        if not args.dry_run:
+            alerter(f"⚠️ Rapport financier non produit.\n{e}")
+        return 2
+    if args.dry_run:
+        print("SIMULATION : rien n'est créé ni envoyé\n")
+        print(texte(rapport))
+        return 0
+    alerter(resume_telegram(rapport) + "\n\nRapport complet en brouillon Gmail.")
+    print("Brouillon Gmail créé et rapport enregistré dans reports/.")
+    return 0
+
+
 def cmd_sauvegarde(_args) -> int:
     from common.config import ConfigManquante
     from data.gmail import GmailErreur
@@ -380,6 +411,11 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--dry-run", action="store_true", help="calculer et afficher, sans rien créer")
     a.add_argument("--jour", type=date.fromisoformat, default=None, help="date du rapport (AAAA-MM-JJ)")
     a.set_defaults(func=cmd_analyste)
+
+    fi = sub.add_parser("finances", help="rapport financier du mois écoulé (brouillon Gmail à Rom)")
+    fi.add_argument("--dry-run", action="store_true", help="calculer et afficher, sans rien créer")
+    fi.add_argument("--mois", type=_mois, default=None, help="mois du rapport (AAAA-MM), défaut : mois écoulé")
+    fi.set_defaults(func=cmd_finances)
 
     cr = sub.add_parser("concierge-retraiter", help="refaire passer un message transmis (fiche complétée)")
     cr.add_argument("message_id", type=int)
