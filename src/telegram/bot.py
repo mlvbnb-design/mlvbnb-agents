@@ -31,8 +31,10 @@ AIDE = (
 class Bot:
     def __init__(self, tg: Telegram, chat_autorise: int, etat: Etat,
                  calculer_planning: Callable[[], str] | None = None, validation=None,
-                 horloge: Callable[[], datetime] = maintenant):
+                 horloge: Callable[[], datetime] = maintenant,
+                 verifier_gmail: Callable[[], str | None] | None = None):
         self.tg = tg
+        self.verifier_gmail = verifier_gmail   # None si l'accès marche, sinon le problème
         self.chat = chat_autorise
         self.etat = etat
         self.calculer_planning = calculer_planning
@@ -78,7 +80,9 @@ class Bot:
             "SELECT COUNT(*) FROM messages WHERE statut='en_attente_validation'").fetchone()[0]
         sauvegarde = self.etat.lire("sauvegarde.derniere")
         sauvegarde_ok = sauvegarde is not None and sauvegarde >= hier
-        debut = ("⚠️ Un problème est en cours (voir alerte)." if en_panne or (sauvegarde and not sauvegarde_ok)
+        probleme_gmail = self.verifier_gmail() if self.verifier_gmail else None
+        debut = ("⚠️ Un problème est en cours (voir alerte)."
+                 if en_panne or (sauvegarde and not sauvegarde_ok) or probleme_gmail
                  else "☀️ Tout fonctionne.")
         if sauvegarde is None:
             ligne_sauvegarde = ""
@@ -89,7 +93,8 @@ class Bot:
         return (f"{debut}\nHier : {total} message(s) voyageur traité(s)"
                 + (f" ({detail})" if detail else "") + "."
                 + (f"\n{attente} réponse(s) attendent votre validation." if attente else "")
-                + ligne_sauvegarde)
+                + ligne_sauvegarde
+                + (f"\n⚠️ Accès Gmail en panne : {probleme_gmail}" if probleme_gmail else ""))
 
     # ---------- envoi ----------
     def dire(self, texte: str) -> None:
@@ -104,8 +109,13 @@ class Bot:
             f"Réponses automatiques : {'⏸ EN PAUSE' + (f' depuis {depuis}' if depuis else '') if pause else '▶️ actives (phase 1 : tout passe par vous)'}",
             self._ligne_concierge(),
             "Ménage : " + (f"dernier brouillon le {run['execute_le'][:16].replace('T', ' à ')}"
-                           if run else "aucun brouillon créé pour l'instant (Gmail à l'étape 5)"),
-            "Analyste : pas encore installé (étape 6)",
+                           if run else "aucun brouillon créé pour l'instant"),
+            "Rapport KPI : " + (f"dernier le {self.etat.lire('analyste.dernier_rapport')}"
+                                if self.etat.lire("analyste.dernier_rapport") else "aucun pour l'instant"),
+            "Rapport financier : " + (f"dernier pour {self.etat.lire('finances.dernier_rapport')}"
+                                      if self.etat.lire("finances.dernier_rapport") else "aucun pour l'instant"),
+            "Sauvegarde : " + (f"dernière réussie le {self.etat.lire('sauvegarde.derniere')}"
+                               if self.etat.lire("sauvegarde.derniere") else "aucune pour l'instant"),
             f"Bot : en ligne depuis {self.etat.lire('bot.demarre_le') or '?'}",
         ]
         return "\n".join(lignes)

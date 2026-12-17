@@ -79,13 +79,25 @@ def cmd_bot(_args) -> int:
         _planning, message = executer(dry_run=True)
         return f"{message.objet}\n\n{message.corps}"
 
+    def verifier_gmail() -> str | None:
+        from data.gmail import GmailErreur
+        from menage.agent import gmail_depuis_env
+        try:
+            gmail_depuis_env()._jeton_acces()
+            return None
+        except GmailErreur as e:
+            return str(e)
+        except Exception as e:   # noqa: BLE001 : signalé à Rom, jamais bloquant pour le bot
+            return f"vérification impossible ({type(e).__name__})"
+
     from concierge.validation import Validation
     from data.beds24 import Beds24
     etat = Etat()
     bot = Bot(Telegram(env("TELEGRAM_BOT_TOKEN", obligatoire=True)),
               int(env("TELEGRAM_ALLOWED_CHAT_ID", obligatoire=True)), etat,
               calculer_planning=planning_texte,
-              validation=Validation(etat, Beds24(env("BEDS24_REFRESH_TOKEN"), etat)))
+              validation=Validation(etat, Beds24(env("BEDS24_REFRESH_TOKEN"), etat)),
+              verifier_gmail=verifier_gmail)
     bot.boucle()
     return 0
 

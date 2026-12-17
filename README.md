@@ -13,6 +13,7 @@ complet se trouve dans `BRIEF.md`.
 | Bot Telegram | en continu | boutons ✅ / ✏️ / 🗑, commandes, alertes, message du matin (8h), surveillance du concierge | répondre à quelqu'un d'autre que vous |
 | Ménage | vendredi 14h | brouillon Gmail du planning de la semaine suivante pour Isabelle (vouvoiement) | envoyer le mail |
 | Analyste | lundi 9h | rapport KPI (brouillon Gmail + fichier HTML), résumé sur Telegram | modifier les prix PriceLabs |
+| Rapport financier | le 1er du mois, 9h | mois écoulé façon tableau 2025 : revenus par canal (au mois d'encaissement), charges, net, trésorerie cumulée ; brouillon Gmail + HTML + résumé Telegram | payer ou engager quoi que ce soit |
 | Sauvegarde | chaque nuit 3h30 | archive chiffrée (age) vers Google Drive, 30 dernières conservées | garder la clé de déchiffrement (elle est chez vous) |
 | Opérations, propriétaires | — | étape 8 (à venir) | — |
 
@@ -29,6 +30,14 @@ complet se trouve dans `BRIEF.md`.
    ```
    ssh -t fn-vps "sudo -u mlvbnb /opt/mlvbnb-agents/.venv/bin/python /opt/mlvbnb-agents/src/run.py concierge-retraiter <numéro du message>"
    ```
+
+## Charges du rapport financier
+
+Le fichier `finances/charges-AAAA.csv` (un par année, s'ouvre dans Excel) liste vos charges mois par mois :
+une ligne par poste, type `fixe` ou `variable`, case vide = 0. Créez celui de l'année suivante en
+décembre (copie du précédent). Ménage (25 € par départ) et blanchisserie (10 € Petit Magny, 15 € Moulin
+Haut par départ) sont estimés automatiquement : tarifs dans `src/finances/calcul.py`.
+Essai sans rien créer : `run.py finances --dry-run --mois 2026-11`.
 
 ## Mettre à jour le serveur
 
@@ -71,6 +80,16 @@ ssh fn-vps "systemctl status mlvbnb-concierge mlvbnb-bot --no-pager"
 ssh fn-vps "systemctl list-timers 'mlvbnb-*' --no-pager"
 ssh fn-vps "journalctl -u mlvbnb-concierge -n 50 --no-pager"
 ssh fn-vps "tail -n 20 /opt/mlvbnb-agents/logs/concierge.log"
+```
+
+## Accès Google expiré
+
+Le message du matin signale « Accès Gmail en panne », ou la sauvegarde échoue (`invalid_grant`) :
+vérifier que l'application Google est « En production » (console Google Cloud → Google Auth Platform →
+Audience), puis relancer, terminal ouvert jusqu'au OK :
+```
+ssh -t -L 8765:127.0.0.1:8765 fn-vps "sudo -u mlvbnb /opt/mlvbnb-agents/.venv/bin/python /opt/mlvbnb-agents/src/run.py gmail-init"
+ssh -t -L 8765:127.0.0.1:8765 fn-vps "sudo -u mlvbnb /opt/mlvbnb-agents/.venv/bin/python /opt/mlvbnb-agents/src/run.py drive-init"
 ```
 
 ## Développement

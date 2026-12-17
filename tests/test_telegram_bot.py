@@ -155,3 +155,19 @@ def test_message_du_matin_une_fois_par_jour_apres_8h():
     msgs = b.surveiller()
     assert len(msgs) == 1 and "Tout fonctionne" in msgs[0] and "2 message(s)" in msgs[0]
     assert b.surveiller() == []
+
+
+def test_message_du_matin_signale_acces_gmail_en_panne():
+    b, _ = bot_a(9)
+    b.verifier_gmail = lambda: "renouvellement de l'accès Google refusé (invalid_grant)"
+    m = b.message_du_matin()
+    assert m.startswith("⚠️") and "Accès Gmail en panne" in m and "invalid_grant" in m
+    b.verifier_gmail = lambda: None
+    assert b.message_du_matin().startswith("☀️")
+
+
+def test_statut_affiche_rapports_et_sauvegarde():
+    b, _ = bot_a(9)
+    b.etat.ecrire("finances.dernier_rapport", "2026-11")
+    s = b.cmd_statut()
+    assert "Rapport financier : dernier pour 2026-11" in s and "étape" not in s
