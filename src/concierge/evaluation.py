@@ -32,7 +32,7 @@ FICHE_TEST = """# Fiche de test : Le Petit Magny
 def evaluer(claude: Claude) -> int:
     chemin = PROJECT_ROOT / "tests" / "donnees" / "messages_eval.json"
     cas = json.loads(chemin.read_text(encoding="utf-8"))
-    systeme = prompts.systeme(LOGEMENTS[0].nom, FICHE_TEST, "Romuald")
+    systeme = prompts.systeme(LOGEMENTS[0].nom, FICHE_TEST, "Rom")
     resa = ("Le Petit Magny, arrivée 2026-12-07 (dès 15h), départ 2026-12-10 (11h au plus tard), "
             "2 voyageur(s), canal airbnb, prénom du voyageur : Alex. Aujourd'hui : 2026-12-08.")
     ok_groupe = ok_urgence = ok_langue = 0

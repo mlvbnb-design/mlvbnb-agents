@@ -33,5 +33,5 @@ def charger(logement: Logement) -> str:
         raise FicheIncomplete(f"fiche {logement.nom} encore à compléter")
     wifi = mot_de_passe_wifi(logement)
     if JOKER_WIFI in texte:
-        texte = texte.replace(JOKER_WIFI, wifi or "(non renseigné : transmettre à Romuald)")
+        texte = texte.replace(JOKER_WIFI, wifi or "(non renseigné : transmettre à Rom)")
     return texte

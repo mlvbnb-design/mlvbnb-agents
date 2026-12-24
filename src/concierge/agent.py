@@ -65,7 +65,7 @@ class Concierge:
         self.categories_auto = {c.strip() for c in (env("CONCIERGE_AUTO_CATEGORIES", "") or "").split(",")
                                 if c.strip() in PRATIQUES}
         self.codes_interdits = [c.strip() for c in (env("CODES_INTERDITS", "") or "").split(",") if c.strip()]
-        self.signature = env("SIGNATURE", "Romuald")
+        self.signature = env("SIGNATURE_VOYAGEURS", "Rom")
 
     # ---------- Telegram ----------
     def _telegram(self, texte: str, urgent: bool = False, silencieux: bool | None = None,

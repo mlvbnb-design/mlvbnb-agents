@@ -167,7 +167,7 @@ Aucune rotation serrée cette semaine.
    - la réservation : logement, dates, nombre de voyageurs, canal ;
    - l'historique de la conversation ;
    - la **fiche logement** (`knowledge/<logement>.md`) : adresse, horaires, parking, wifi, équipements, règles de la maison, livret d'accueil, transports et commerces.
-3. Classer le message dans l'une des deux listes ci-dessous, puis rédiger une réponse **dans la langue du voyageur**, courte, chaleureuse, vouvoiement, signée « Romuald ».
+3. Classer le message dans l'une des deux listes ci-dessous, puis rédiger une réponse **dans la langue du voyageur**, courte, chaleureuse, vouvoiement, signée « Rom ».
 4. Selon la phase et la catégorie, soumettre la réponse à Rom sur Telegram ou l'envoyer directement (voir ci-dessous).
 5. Journaliser : identifiant de réservation, catégorie, décision (envoyé, validé, modifié, ignoré, transmis), délai de réponse. Pas de contenu de message dans les journaux.
 
